@@ -1,0 +1,65 @@
+services:
+  hyperf-app:
+    container_name: hyperf-app
+    build:
+      context: .
+    volumes:
+      - ./:/opt/www
+    ports:
+      - "9501:9501"
+    user: root
+    privileged: true
+    environment:
+      APP_ENV: dev
+      SCAN_CACHEABLE: false
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: app
+      DB_USERNAME: app
+      DB_PASSWORD: app
+      MAIL_HOST: mailhog
+      MAIL_PORT: 1025
+    depends_on:
+      - redis
+      - mysql
+      - mailhog
+    networks:
+      - hyperf-skeleton
+
+  mysql:
+    image: mysql:8.0.36
+    container_name: mysql
+    restart: always
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: app
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+      MYSQL_ROOT_HOST: "%"
+      TZ: "America/Sao_Paulo"
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - hyperf-skeleton
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: mailhog
+    ports:
+      - "8025:8025"
+    networks:
+      - hyperf-skeleton
+
+  redis:
+    image: redis:7-alpine
+    container_name: hyperf-redis
+    networks:
+      - hyperf-skeleton
+networks:
+  hyperf-skeleton:
+    driver: bridge
+volumes:
+  mysql_data:
